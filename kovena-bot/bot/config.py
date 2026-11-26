@@ -15,7 +15,7 @@ class Config:
     webhook_secret: str
     operator_chat_id: int | None = None
     admin_ids: frozenset[int] = field(default_factory=frozenset)
-    work_hours: str = "10:00-21:00"
+    work_hours: str = "09:00-21:00"
     tz: str = "Europe/Moscow"
     ydb_endpoint: str = ""
     ydb_database: str = ""
@@ -32,7 +32,7 @@ class Config:
             webhook_secret=env["WEBHOOK_SECRET"],
             operator_chat_id=int(op) if op else None,
             admin_ids=_ids(env.get("ADMIN_IDS", "")),
-            work_hours=env.get("WORK_HOURS", "10:00-21:00"),
+            work_hours=env.get("WORK_HOURS", "09:00-21:00"),
             tz=env.get("TZ", "Europe/Moscow"),
             ydb_endpoint=env.get("YDB_ENDPOINT", ""),
             ydb_database=env.get("YDB_DATABASE", ""),

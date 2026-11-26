@@ -80,9 +80,10 @@ def test_off_hours_autoreply_at_3am(send, bot, clock):
 
 
 def test_work_hours_edges(send, bot, clock):
-    for utc_hour, expected in ((6, texts.QUESTION_OFF_HOURS), (7, texts.QUESTION_SENT),
+    # 09:00–21:00 МСК = 06:00–18:00 UTC
+    for utc_hour, expected in ((5, texts.QUESTION_OFF_HOURS), (6, texts.QUESTION_SENT),
                                (17, texts.QUESTION_SENT), (18, texts.QUESTION_OFF_HOURS)):
-        clock.dt = datetime(2026, 11, 14, utc_hour, 59 if utc_hour in (6, 17) else 0,
+        clock.dt = datetime(2026, 11, 14, utc_hour, 59 if utc_hour in (5, 17) else 0,
                             tzinfo=timezone.utc)
         send(m(texts.BTN_QUESTION))
         send(m("вопрос"))
@@ -419,3 +420,10 @@ def test_webapp_flag(send, bot):
     assert "web_app" in order and "utm_campaign=nabory" in order["web_app"]["url"]
     send(m(texts.BTN_NABORY))
     assert "url" in kb(bot.sent[-1])[0]  # по умолчанию — обычная ссылка
+
+
+def test_hours_in_texts_match_config():
+    from bot.config import Config
+    start, end = Config.__dataclass_fields__["work_hours"].default.split("-")
+    for t in (texts.WELCOME, texts.QUESTION_OFF_HOURS):
+        assert f"с {start} до {end} МСК" in t
